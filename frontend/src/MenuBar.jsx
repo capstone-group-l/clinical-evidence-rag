@@ -26,9 +26,14 @@ export default function MenuBar() {
             Ask
           </NavLink>
           {role === "admin" && (
-            <NavLink to="/admin/users" onClick={() => setOpen(false)}>
-              Users
-            </NavLink>
+            <>
+              <NavLink to="/admin/users" onClick={() => setOpen(false)}>
+                Users
+              </NavLink>
+              <NavLink to="/admin/requests" onClick={() => setOpen(false)}>
+                Requests
+              </NavLink>
+            </>
           )}
           <button
             type="button"

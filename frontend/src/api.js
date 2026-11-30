@@ -32,8 +32,12 @@ export async function getMe(accessToken) {
   return response.json();
 }
 
-export async function getUsers(accessToken, page) {
-  const response = await fetch(`${API_URL}/v1/admin/users?page=${page}`, {
+export async function getUsers(accessToken, page, status) {
+  const params = new URLSearchParams({ page });
+  if (status) {
+    params.set("status", status);
+  }
+  const response = await fetch(`${API_URL}/v1/admin/users?${params}`, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
@@ -42,4 +46,28 @@ export async function getUsers(accessToken, page) {
     throw new Error(`Server responded with ${response.status}`);
   }
   return response.json();
+}
+
+async function updateUser(accessToken, userId, action) {
+  const response = await fetch(
+    `${API_URL}/v1/admin/users/${userId}/${action}`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    },
+  );
+  if (!response.ok) {
+    throw new Error(`Server responded with ${response.status}`);
+  }
+  return response.json();
+}
+
+export function approveUser(accessToken, userId) {
+  return updateUser(accessToken, userId, "approve");
+}
+
+export function rejectUser(accessToken, userId) {
+  return updateUser(accessToken, userId, "reject");
 }

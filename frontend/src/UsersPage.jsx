@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "./auth-context";
-import { getUsers } from "./api";
+import { approveUser, getUsers, rejectUser } from "./api";
 
-export default function UsersPage() {
+export default function UsersPage({ pendingOnly = false }) {
   const { session } = useAuth();
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let active = true;
-    getUsers(session?.access_token, page)
+    const status = pendingOnly ? "pending" : undefined;
+    getUsers(session?.access_token, page, status)
       .then((result) => {
         if (active) {
           setData(result);
@@ -23,7 +25,13 @@ export default function UsersPage() {
     return () => {
       active = false;
     };
-  }, [session, page]);
+  }, [session, page, pendingOnly, reload]);
+
+  function handleAction(action, userId) {
+    action(session?.access_token, userId)
+      .then(() => setReload((count) => count + 1))
+      .catch(() => setError("Could not update user."));
+  }
 
   let totalPages = 1;
   if (data) {
@@ -32,7 +40,7 @@ export default function UsersPage() {
 
   return (
     <main>
-      <h1>Users</h1>
+      <h1>{pendingOnly ? "Access requests" : "Users"}</h1>
       {error && <p className="status-error">{error}</p>}
       {!error && !data && <p>Loading...</p>}
       {data && (
@@ -44,6 +52,7 @@ export default function UsersPage() {
                   <th>Email</th>
                   <th>Role</th>
                   <th>Status</th>
+                  {pendingOnly && <th>Actions</th>}
                 </tr>
               </thead>
               <tbody>
@@ -52,6 +61,24 @@ export default function UsersPage() {
                     <td>{user.email}</td>
                     <td>{user.role}</td>
                     <td>{user.status}</td>
+                    {pendingOnly && (
+                      <td className="user-actions">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleAction(approveUser, user.user_id)
+                          }
+                        >
+                          Approve
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleAction(rejectUser, user.user_id)}
+                        >
+                          Reject
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

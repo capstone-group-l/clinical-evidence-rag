@@ -472,7 +472,8 @@ a {
   color: var(--color-text-muted);
 }
 
-.pagination button {
+.pagination button,
+.user-actions button {
   min-height: 36px;
   padding: 0 14px;
   font: inherit;
@@ -481,6 +482,11 @@ a {
   border: 1px solid var(--color-border);
   border-radius: 6px;
   cursor: pointer;
+}
+
+.user-actions {
+  display: flex;
+  gap: 8px;
 }
 
 .pagination button:disabled {

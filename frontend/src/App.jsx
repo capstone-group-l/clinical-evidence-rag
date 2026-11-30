@@ -17,7 +17,11 @@ export default function App() {
         }
       >
         <Route path="/" element={<AskPage />} />
-        <Route path="/admin/users" element={<UsersPage />} />
+        <Route path="/admin/users" element={<UsersPage key="users" />} />
+        <Route
+          path="/admin/requests"
+          element={<UsersPage key="requests" pendingOnly />}
+        />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
