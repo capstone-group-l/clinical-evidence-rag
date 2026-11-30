@@ -37,6 +37,7 @@ describe("MenuBar", () => {
     });
     openMenu();
     expect(screen.getByRole("link", { name: "Users" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Requests" })).toBeInTheDocument();
   });
 
   test("hides the Users link for a normal user", () => {
@@ -46,6 +47,7 @@ describe("MenuBar", () => {
     });
     openMenu();
     expect(screen.queryByRole("link", { name: "Users" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Requests" })).toBeNull();
   });
 
   test("shows no role when the role is unknown", () => {
