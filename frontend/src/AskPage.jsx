@@ -50,7 +50,7 @@ export default function AskPage() {
     setStartedAt(requestStartedAt);
     setState({ status: "loading" });
     try {
-      const result = await askQuestion(question.trim());
+      const result = await askQuestion(question.trim(), session?.access_token);
       setState({ status: "done", result });
     } catch {
       setState({ status: "error" });

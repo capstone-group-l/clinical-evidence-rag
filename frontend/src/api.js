@@ -1,13 +1,26 @@
 const API_URL = import.meta.env.VITE_API_URL;
 
 /* This function sends a question to the backend API and returns the response. */
-export async function askQuestion(question) {
+export async function askQuestion(question, accessToken) {
   const response = await fetch(`${API_URL}/v1/query`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
     },
     body: JSON.stringify({ question }),
+  });
+  if (!response.ok) {
+    throw new Error(`Server responded with ${response.status}`);
+  }
+  return response.json();
+}
+
+export async function getQueryHistory(accessToken) {
+  const response = await fetch(`${API_URL}/v1/queries`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
   });
   if (!response.ok) {
     throw new Error(`Server responded with ${response.status}`);
