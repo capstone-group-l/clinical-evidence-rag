@@ -45,8 +45,10 @@ def get_current_user(authorization: str | None = Header(None)) -> dict:
     user = find_user(user_id)
     if user is None:
         raise HTTPException(status_code=403, detail="User profile not found")
+    if user["status"] == "pending":
+        raise HTTPException(status_code=403, detail="Account pending approval")
     if user["status"] != "approved":
-        raise HTTPException(status_code=403, detail="Account not approved")
+        raise HTTPException(status_code=403, detail="Account rejected")
     return user
 
 

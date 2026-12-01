@@ -6,7 +6,11 @@ import { useAuth } from "./auth-context";
 import { supabase } from "./supabase";
 
 vi.mock("./auth-context", () => ({ useAuth: vi.fn() }));
-useAuth.mockReturnValue({ session: null, loading: false });
+useAuth.mockReturnValue({
+  session: null,
+  loading: false,
+  clearAccessError: vi.fn(),
+});
 
 function renderLogin() {
   render(
@@ -39,13 +43,27 @@ describe("LoginPage", () => {
     );
   });
 
-  test("goes to the Ask page after logging in", async () => {
-    supabase.auth.signInWithPassword.mockResolvedValue({ error: null });
+  test("goes to the Ask page once the user is approved", () => {
+    useAuth.mockReturnValueOnce({
+      session: { access_token: "t" },
+      loading: false,
+    });
     renderLogin();
-    fill("Email", "a@example.com");
-    fill("Password", "secret123");
-    fireEvent.click(screen.getByRole("button", { name: "Log in" }));
-    expect(await screen.findByText("Ask page")).toBeInTheDocument();
+    expect(screen.getByText("Ask page")).toBeInTheDocument();
+  });
+
+  test("stays on the login page with a message when access is denied", () => {
+    useAuth.mockReturnValueOnce({
+      session: null,
+      loading: false,
+      accessError: "Your account is waiting for admin approval.",
+      clearAccessError: vi.fn(),
+    });
+    renderLogin();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Your account is waiting for admin approval.",
+    );
+    expect(screen.queryByText("Ask page")).not.toBeInTheDocument();
   });
 
   test("asks the user to confirm their email after signing up", async () => {

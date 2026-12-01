@@ -26,6 +26,13 @@ export async function getMe(accessToken) {
       Authorization: `Bearer ${accessToken}`,
     },
   });
+  if (response.status === 403) {
+    const body = await response.json().catch(() => ({}));
+    const error = new Error(body.detail || "Forbidden");
+    error.status = 403;
+    error.detail = body.detail;
+    throw error;
+  }
   if (!response.ok) {
     return null;
   }
