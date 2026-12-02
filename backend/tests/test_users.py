@@ -138,12 +138,14 @@ def test_approve_unknown_user_returns_404(monkeypatch):
         (None, None, 401),
         ("2", None, 403),
         ("2", {**NORMAL, "status": "pending"}, 403),
+        ("2", {**NORMAL, "status": "rejected"}, 403),
         ("2", NORMAL, 200),
     ],
     ids=[
         "invalid_token",
         "missing_profile",
-        "unapproved_user",
+        "pending_user",
+        "rejected_user",
         "approved_user",
     ],
 )
@@ -156,3 +158,20 @@ def test_get_current_user_outcomes(
     monkeypatch.setattr(auth, "find_user", lambda user_id: db_user)
     response = client.get("/v1/me", headers={"Authorization": "Bearer t"})
     assert response.status_code == expected
+
+
+@pytest.mark.parametrize(
+    "status, detail",
+    [
+        ("pending", "Account pending approval"),
+        ("rejected", "Account rejected"),
+    ],
+)
+def test_unapproved_user_detail(monkeypatch, status, detail):
+    monkeypatch.setattr(auth, "get_supabase_user_id", lambda token: "2")
+    monkeypatch.setattr(
+        auth, "find_user", lambda user_id: {**NORMAL, "status": status}
+    )
+    response = client.get("/v1/me", headers={"Authorization": "Bearer t"})
+    assert response.status_code == 403
+    assert response.json()["detail"] == detail

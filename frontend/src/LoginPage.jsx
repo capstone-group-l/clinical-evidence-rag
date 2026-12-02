@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { useAuth } from "./auth-context";
 import { supabase } from "./supabase";
 
@@ -23,8 +23,7 @@ function signupErrorMessage(error) {
 }
 
 export default function LoginPage() {
-  const { session, loading } = useAuth();
-  const navigate = useNavigate();
+  const { session, loading, accessError, clearAccessError } = useAuth();
   const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -43,6 +42,7 @@ export default function LoginPage() {
     setConfirmPassword("");
     setError(null);
     setInfo(null);
+    clearAccessError();
   }
 
   async function handleLogin() {
@@ -52,9 +52,7 @@ export default function LoginPage() {
     });
     if (error) {
       setError(loginErrorMessage(error));
-      return;
     }
-    navigate("/", { replace: true });
   }
 
   async function handleSignup() {
@@ -94,6 +92,7 @@ export default function LoginPage() {
     event.preventDefault();
     setError(null);
     setInfo(null);
+    clearAccessError();
     setSubmitting(true);
     try {
       await (isSignup ? handleSignup() : handleLogin());
@@ -188,9 +187,9 @@ export default function LoginPage() {
         </div>
       </form>
 
-      {error && (
+      {(error || accessError) && (
         <div className="status status-error" role="alert">
-          <p>{error}</p>
+          <p>{error || accessError}</p>
         </div>
       )}
 
