@@ -463,6 +463,26 @@ a {
   font-weight: 600;
 }
 
+.history-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.history-item h2 {
+  margin-top: 0;
+}
+
+.history-item h3 {
+  margin: 16px 0 4px;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-base);
+}
+
+.history-time {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
 .pagination {
   display: flex;
   align-items: center;

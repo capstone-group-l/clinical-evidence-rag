@@ -7,6 +7,7 @@ import { getUsers } from "./api";
 
 vi.mock("./auth-context", () => ({ useAuth: vi.fn() }));
 vi.mock("./api", () => ({
+  getQueryHistory: vi.fn(),
   getUsers: vi.fn(),
   approveUser: vi.fn(),
   rejectUser: vi.fn(),

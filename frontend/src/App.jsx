@@ -3,6 +3,7 @@ import AppLayout from "./AppLayout";
 import AskPage from "./AskPage";
 import LoginPage from "./LoginPage";
 import RequireAuth from "./RequireAuth";
+import QueryHistoryPage from "./QueryHistoryPage";
 import UsersPage from "./UsersPage";
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
         }
       >
         <Route path="/" element={<AskPage />} />
+        <Route path="/history" element={<QueryHistoryPage />} />
         <Route path="/admin/users" element={<UsersPage key="users" />} />
         <Route
           path="/admin/requests"
