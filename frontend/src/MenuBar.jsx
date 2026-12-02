@@ -25,6 +25,9 @@ export default function MenuBar() {
           <NavLink to="/" end onClick={() => setOpen(false)}>
             Ask
           </NavLink>
+          <NavLink to="/history" onClick={() => setOpen(false)}>
+            History
+          </NavLink>
           {role === "admin" && (
             <>
               <NavLink to="/admin/users" onClick={() => setOpen(false)}>

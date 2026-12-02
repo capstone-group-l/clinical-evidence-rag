@@ -59,6 +59,7 @@ describe("MenuBar", () => {
     openMenu();
     expect(screen.getByText("a@example.com")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ask" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "History" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
   });
 
