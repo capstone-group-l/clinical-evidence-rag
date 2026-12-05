@@ -55,8 +55,14 @@ def clear_overrides(monkeypatch):
     app.dependency_overrides.clear()
 
 
-def post(question: str):
-    return client.post("/v1/query", json={"question": question})
+def post(question: str, medical_disclaimer_accepted=True):
+    return client.post(
+        "/v1/query",
+        json={
+            "question": question,
+            "medical_disclaimer_accepted": medical_disclaimer_accepted,
+        },
+    )
 
 
 def test_answers_with_cited_sources():
@@ -107,6 +113,12 @@ def test_gets_only_current_users_history(monkeypatch):
 
 def test_short_question_is_rejected():
     assert post("hi").status_code == 422
+
+
+def test_query_requires_medical_disclaimer_acceptance():
+    response = post("What is X?", medical_disclaimer_accepted=False)
+
+    assert response.status_code == 422
 
 
 def test_no_passages_is_insufficient():

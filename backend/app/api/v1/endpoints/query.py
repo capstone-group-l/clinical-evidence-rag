@@ -35,6 +35,13 @@ def save_query(user_id: str, question: str, result: AnswerResponse) -> None:
                 """,
                 (query_id, citation.chunk_id, True),
             )
+        conn.execute(
+            """
+            INSERT INTO audit_log (user_id, query_id, action, timestamp)
+            VALUES (%s::uuid, %s, %s, CURRENT_TIMESTAMP)
+            """,
+            (user_id, query_id, "medical_judgment_agreed"),
+        )
 
 
 def get_query_history(user_id: str) -> list[dict]:
