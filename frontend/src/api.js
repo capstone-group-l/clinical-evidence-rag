@@ -1,14 +1,21 @@
 const API_URL = import.meta.env.VITE_API_URL;
 
 /* This function sends a question to the backend API and returns the response. */
-export async function askQuestion(question, accessToken) {
+export async function askQuestion(
+  question,
+  accessToken,
+  medicalDisclaimerAccepted,
+) {
   const response = await fetch(`${API_URL}/v1/query`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${accessToken}`,
     },
-    body: JSON.stringify({ question }),
+    body: JSON.stringify({
+      question,
+      medical_disclaimer_accepted: medicalDisclaimerAccepted,
+    }),
   });
   if (!response.ok) {
     throw new Error(`Server responded with ${response.status}`);
