@@ -9,6 +9,7 @@ export default function AskPage() {
   const { session } = useAuth();
   const name = session?.user?.user_metadata?.display_name?.trim();
   const [question, setQuestion] = useState("");
+  const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
   const [state, setState] = useState({ status: "idle" });
   const [startedAt, setStartedAt] = useState(null);
   const [modelsReady, setModelsReady] = useState(false);
@@ -45,12 +46,17 @@ export default function AskPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!modelsReady) return;
+    if (!modelsReady || !disclaimerAccepted) return;
+    setDisclaimerAccepted(false);
     const requestStartedAt = performance.now();
     setStartedAt(requestStartedAt);
     setState({ status: "loading" });
     try {
-      const result = await askQuestion(question.trim(), session?.access_token);
+      const result = await askQuestion(
+        question.trim(),
+        session?.access_token,
+        true,
+      );
       setState({ status: "done", result });
     } catch {
       setState({ status: "error" });
@@ -85,6 +91,19 @@ export default function AskPage() {
           readOnly={loading}
           onChange={(e) => setQuestion(e.target.value)}
         />
+        <div className="medical-disclaimer">
+          <input
+            id="medical-disclaimer"
+            type="checkbox"
+            checked={disclaimerAccepted}
+            onChange={(e) => setDisclaimerAccepted(e.target.checked)}
+          />
+          <label htmlFor="medical-disclaimer">
+            I understand that this system provides informational and educational
+            support only and does not replace professional medical judgment,
+            diagnosis, or treatment.
+          </label>
+        </div>
         <div className="form-footer">
           <span className="char-count">
             {question.length}/{MAX_LENGTH}
@@ -92,7 +111,12 @@ export default function AskPage() {
           <button
             type="submit"
             className="ask-button"
-            disabled={loading || !modelsReady || question.trim().length < 3}
+            disabled={
+              loading ||
+              !modelsReady ||
+              question.trim().length < 3 ||
+              !disclaimerAccepted
+            }
           >
             {(loading || !modelsReady) && <span className="spinner" />}
             {loading ? "Searching..." : !modelsReady ? "Please wait..." : "Ask"}
