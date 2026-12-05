@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 # One passage of a source document.
@@ -36,6 +36,14 @@ class GeneratedAnswer(BaseModel):
 # POST /v1/query body. Out-of-range lengths get a 422.
 class QueryRequest(BaseModel):
     question: str = Field(min_length=3, max_length=500)
+    medical_disclaimer_accepted: bool
+
+    @field_validator("medical_disclaimer_accepted")
+    @classmethod
+    def require_medical_disclaimer_acceptance(cls, accepted: bool):
+        if not accepted:
+            raise ValueError("Medical disclaimer must be accepted")
+        return accepted
 
 
 # POST /v1/query returns. Ensures that sources are the cited passages.

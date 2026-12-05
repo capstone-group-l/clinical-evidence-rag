@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import AskPage from "./AskPage";
 import { useAuth } from "./auth-context";
-import { isPipelineReady } from "./api";
+import { askQuestion, isPipelineReady } from "./api";
 
 vi.mock("./auth-context", () => ({ useAuth: vi.fn() }));
 vi.mock("./api", () => ({
@@ -23,6 +23,7 @@ useAuth.mockReturnValue({
 afterEach(() => {
   cleanup();
   isPipelineReady.mockResolvedValue(true);
+  askQuestion.mockReset();
 });
 
 describe("Clinical query page", () => {
@@ -75,6 +76,9 @@ describe("Clinical query page", () => {
     render(<AskPage />);
 
     const questionBox = screen.getByLabelText("Clinical Question");
+    const disclaimer = screen.getByRole("checkbox", {
+      name: "I understand that this system provides informational and educational support only and does not replace professional medical judgment, diagnosis, or treatment.",
+    });
 
     const askButton = await waitFor(() =>
       screen.getByRole("button", {
@@ -87,6 +91,9 @@ describe("Clinical query page", () => {
         value: "What is hypertension?",
       },
     });
+
+    expect(askButton).toBeDisabled();
+    fireEvent.click(disclaimer);
 
     await waitFor(() => expect(askButton).toBeEnabled());
   });
