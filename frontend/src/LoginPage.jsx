@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "./auth-context";
 import { supabase } from "./supabase";
 
@@ -24,6 +24,11 @@ function signupErrorMessage(error) {
 
 export default function LoginPage() {
   const { session, loading, accessError, clearAccessError } = useAuth();
+  const location = useLocation();
+  let initialInfo = null;
+  if (location.state && location.state.passwordReset) {
+    initialInfo = "Password updated. Log in with your new password.";
+  }
   const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -31,7 +36,7 @@ export default function LoginPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
-  const [info, setInfo] = useState(null);
+  const [info, setInfo] = useState(initialInfo);
   const isSignup = mode === "signup";
 
   if (!loading && session) return <Navigate to="/" replace />;
@@ -112,6 +117,15 @@ export default function LoginPage() {
     buttonLabel = isSignup ? "Creating account..." : "Logging in...";
   }
 
+  let forgotPasswordLink = null;
+  if (!isSignup) {
+    forgotPasswordLink = (
+      <Link to="/forgot-password" className="link-button">
+        Forgot password?
+      </Link>
+    );
+  }
+
   return (
     <main>
       <h1>Clinical Evidence RAG</h1>
@@ -160,6 +174,7 @@ export default function LoginPage() {
           readOnly={submitting}
           onChange={(e) => setPassword(e.target.value)}
         />
+        {forgotPasswordLink}
 
         {isSignup && (
           <>

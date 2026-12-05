@@ -9,6 +9,8 @@ vi.mock("./supabase", () => ({
       signOut: vi.fn(),
       signInWithPassword: vi.fn(),
       signUp: vi.fn(),
+      resetPasswordForEmail: vi.fn(),
+      updateUser: vi.fn(),
     },
   },
 }));

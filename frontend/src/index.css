@@ -136,6 +136,10 @@ a {
   flex-wrap: wrap;
 }
 
+.form-footer-end {
+  justify-content: flex-end;
+}
+
 .char-count {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);

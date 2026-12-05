@@ -1,7 +1,9 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "./AppLayout";
 import AskPage from "./AskPage";
+import ForgotPasswordPage from "./ForgotPasswordPage";
 import LoginPage from "./LoginPage";
+import ResetPasswordPage from "./ResetPasswordPage";
 import RequireAuth from "./RequireAuth";
 import QueryHistoryPage from "./QueryHistoryPage";
 import UsersPage from "./UsersPage";
@@ -10,6 +12,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route
         element={
           <RequireAuth>
