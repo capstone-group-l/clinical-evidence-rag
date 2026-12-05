@@ -12,9 +12,9 @@ useAuth.mockReturnValue({
   clearAccessError: vi.fn(),
 });
 
-function renderLogin() {
+function renderLogin(state) {
   render(
-    <MemoryRouter initialEntries={["/login"]}>
+    <MemoryRouter initialEntries={[{ pathname: "/login", state }]}>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<p>Ask page</p>} />
@@ -30,6 +30,13 @@ function fill(label, value) {
 afterEach(() => vi.clearAllMocks());
 
 describe("LoginPage", () => {
+  test("shows a message after a password reset", () => {
+    renderLogin({ passwordReset: true });
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Password updated. Log in with your new password.",
+    );
+  });
+
   test("shows an error when the login fails", async () => {
     supabase.auth.signInWithPassword.mockResolvedValue({
       error: { code: "invalid_credentials", status: 400 },
