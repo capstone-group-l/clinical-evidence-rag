@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import ScreenReaderStatus from "./screen-reader-status";
 import { supabase } from "./supabase";
 
 export default function ForgotPasswordPage() {
@@ -31,12 +32,15 @@ export default function ForgotPasswordPage() {
   }
 
   let buttonLabel = "Send reset link";
+  let announcement = "";
   if (submitting) {
     buttonLabel = "Sending...";
+    announcement = "Sending reset link, please wait.";
   }
 
   return (
     <main>
+      <ScreenReaderStatus message={announcement} />
       <h1>Clinical Evidence RAG</h1>
       <div className="intro">
         <p>

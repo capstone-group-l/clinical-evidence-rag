@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "./auth-context";
 import { approveUser, getUsers, rejectUser } from "./api";
+import ScreenReaderStatus from "./screen-reader-status";
 
 export default function UsersPage({ pendingOnly = false }) {
   const { session } = useAuth();
@@ -8,6 +9,7 @@ export default function UsersPage({ pendingOnly = false }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [reload, setReload] = useState(0);
+  const [announcement, setAnnouncement] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -27,9 +29,12 @@ export default function UsersPage({ pendingOnly = false }) {
     };
   }, [session, page, pendingOnly, reload]);
 
-  function handleAction(action, userId) {
-    action(session?.access_token, userId)
-      .then(() => setReload((count) => count + 1))
+  function handleAction(action, user, doneMessage) {
+    action(session?.access_token, user.user_id)
+      .then(() => {
+        setAnnouncement(`${doneMessage} ${user.email}.`);
+        setReload((count) => count + 1);
+      })
       .catch(() => setError("Could not update user."));
   }
 
@@ -40,8 +45,13 @@ export default function UsersPage({ pendingOnly = false }) {
 
   return (
     <main>
+      <ScreenReaderStatus message={announcement} />
       <h1>{pendingOnly ? "Access requests" : "Users"}</h1>
-      {error && <p className="status-error">{error}</p>}
+      {error && (
+        <p className="status-error" role="alert">
+          {error}
+        </p>
+      )}
       {!error && !data && <p>Loading...</p>}
       {data && (
         <>
@@ -66,14 +76,16 @@ export default function UsersPage({ pendingOnly = false }) {
                         <button
                           type="button"
                           onClick={() =>
-                            handleAction(approveUser, user.user_id)
+                            handleAction(approveUser, user, "Approved")
                           }
                         >
                           Approve
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleAction(rejectUser, user.user_id)}
+                          onClick={() =>
+                            handleAction(rejectUser, user, "Rejected")
+                          }
                         >
                           Reject
                         </button>

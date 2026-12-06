@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "./auth-context";
+import ScreenReaderStatus from "./screen-reader-status";
 import { supabase } from "./supabase";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -64,12 +65,15 @@ export default function ResetPasswordPage() {
   }
 
   let buttonLabel = "Save new password";
+  let announcement = "";
   if (submitting) {
     buttonLabel = "Saving...";
+    announcement = "Saving new password, please wait.";
   }
 
   return (
     <main>
+      <ScreenReaderStatus message={announcement} />
       <h1>Clinical Evidence RAG</h1>
       <div className="intro">
         <p>Choose a new password.</p>
