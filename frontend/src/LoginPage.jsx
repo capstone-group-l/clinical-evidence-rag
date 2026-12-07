@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "./auth-context";
+import ScreenReaderStatus from "./screen-reader-status";
 import { supabase } from "./supabase";
 
 const MIN_PASSWORD_LENGTH = 6;
@@ -117,6 +118,15 @@ export default function LoginPage() {
     buttonLabel = isSignup ? "Creating account..." : "Logging in...";
   }
 
+  let announcement = "";
+  if (submitting) {
+    if (isSignup) {
+      announcement = "Creating your account, please wait.";
+    } else {
+      announcement = "Logging in, please wait.";
+    }
+  }
+
   let forgotPasswordLink = null;
   if (!isSignup) {
     forgotPasswordLink = (
@@ -128,6 +138,7 @@ export default function LoginPage() {
 
   return (
     <main>
+      <ScreenReaderStatus message={announcement} />
       <h1>Clinical Evidence RAG</h1>
       <div className="intro">
         <p>
