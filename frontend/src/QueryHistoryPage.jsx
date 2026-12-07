@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getQueryHistory } from "./api";
 import { useAuth } from "./auth-context";
+import ScreenReaderStatus from "./screen-reader-status";
 
 function HistoryItem({ query }) {
   return (
@@ -69,24 +70,32 @@ export default function QueryHistoryPage() {
   }, [session?.access_token]);
 
   let content;
+  let announcement = "";
   if (state.status === "loading") {
     content = <p>Loading query history...</p>;
   } else if (state.status === "error") {
     content = (
-      <p className="status status-error">
+      <p className="status status-error" role="alert">
         Could not load your query history. Please try again later.
       </p>
     );
   } else if (state.items.length === 0) {
     content = <p>No previous queries.</p>;
+    announcement = "No previous queries.";
   } else {
     content = state.items.map((query) => (
       <HistoryItem query={query} key={query.query_id} />
     ));
+    if (state.items.length === 1) {
+      announcement = "Loaded 1 previous query.";
+    } else {
+      announcement = `Loaded ${state.items.length} previous queries.`;
+    }
   }
 
   return (
     <main>
+      <ScreenReaderStatus message={announcement} />
       <h1>History</h1>
       {content}
     </main>

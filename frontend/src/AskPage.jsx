@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { askQuestion, isPipelineReady } from "./api";
 import AnswerPanel from "./answer-panel";
 import { useAuth } from "./auth-context";
+import ScreenReaderStatus from "./screen-reader-status";
 
 const MAX_LENGTH = 500;
 
@@ -44,6 +45,13 @@ export default function AskPage() {
     };
   }, []);
 
+  function handleDisclaimerKeyDown(event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      setDisclaimerAccepted(!disclaimerAccepted);
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     if (!modelsReady || !disclaimerAccepted) return;
@@ -63,8 +71,22 @@ export default function AskPage() {
     }
   }
 
+  let announcement = "";
+  if (!modelsReady) {
+    announcement = "Preparing the system, please wait.";
+  } else if (loading) {
+    announcement = "Processing your question. This may take a moment.";
+  } else if (state.status === "done") {
+    if (state.result.status === "insufficient_evidence") {
+      announcement = "Insufficient evidence to answer the question.";
+    } else {
+      announcement = "Answer ready.";
+    }
+  }
+
   return (
     <main>
+      <ScreenReaderStatus message={announcement} />
       <h1>Clinical Evidence RAG</h1>
       {name && <p className="greeting">Hello, {name}</p>}
       <div className="intro">
@@ -95,8 +117,10 @@ export default function AskPage() {
           <input
             id="medical-disclaimer"
             type="checkbox"
+            tabIndex={0}
             checked={disclaimerAccepted}
             onChange={(e) => setDisclaimerAccepted(e.target.checked)}
+            onKeyDown={handleDisclaimerKeyDown}
           />
           <label htmlFor="medical-disclaimer">
             I understand that this system provides informational and educational
@@ -111,6 +135,7 @@ export default function AskPage() {
           <button
             type="submit"
             className="ask-button"
+            tabIndex={0}
             disabled={
               loading ||
               !modelsReady ||
@@ -125,7 +150,7 @@ export default function AskPage() {
       </form>
 
       {state.status === "error" && (
-        <div className="status status-error">
+        <div className="status status-error" role="alert">
           <p>
             Something went wrong while fetching the answer. Please try again.
           </p>
