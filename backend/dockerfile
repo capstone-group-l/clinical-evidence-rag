@@ -14,7 +14,9 @@ from transformers import AutoModel, AutoModelForSequenceClassification, AutoToke
 AutoTokenizer.from_pretrained('ncbi/MedCPT-Query-Encoder'); \
 AutoModel.from_pretrained('ncbi/MedCPT-Query-Encoder'); \
 AutoTokenizer.from_pretrained('ncbi/MedCPT-Cross-Encoder'); \
-AutoModelForSequenceClassification.from_pretrained('ncbi/MedCPT-Cross-Encoder')"
+AutoModelForSequenceClassification.from_pretrained('ncbi/MedCPT-Cross-Encoder'); \
+AutoTokenizer.from_pretrained('cross-encoder/nli-deberta-v3-base'); \
+AutoModelForSequenceClassification.from_pretrained('cross-encoder/nli-deberta-v3-base')"
 
 COPY app ./app
 
