@@ -15,20 +15,34 @@ class Pipeline:
     verifier: Verifier
 
 
+_CHUNK_PAGE_SIZE = 2000
+
+
 def _read_chunks(database_url: str) -> list[Chunk]:
     import psycopg
     from psycopg.rows import dict_row
 
+    # Paged: the pooler drops connections on large result sets.
+    chunks: list[Chunk] = []
+    offset = 0
     with psycopg.connect(database_url, row_factory=dict_row) as conn:
-        rows = conn.execute(
-            """
-            SELECT c.id, c.document_id, d.title, c.text, c.position,
-                   d.source_url, d.publish_date
-            FROM chunks AS c
-            JOIN documents AS d ON d.id = c.document_id
-            """
-        ).fetchall()
-    return [Chunk(**row) for row in rows]
+        while True:
+            rows = conn.execute(
+                """
+                SELECT c.id, c.document_id, d.title, c.text, c.position,
+                       d.source_url, d.publish_date
+                FROM chunks AS c
+                JOIN documents AS d ON d.id = c.document_id
+                ORDER BY c.id
+                LIMIT %s OFFSET %s
+                """,
+                (_CHUNK_PAGE_SIZE, offset),
+            ).fetchall()
+            if not rows:
+                break
+            chunks.extend(Chunk(**row) for row in rows)
+            offset += _CHUNK_PAGE_SIZE
+    return chunks
 
 
 def _build_retriever(settings: Settings) -> Retriever:

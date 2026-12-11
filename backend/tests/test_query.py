@@ -1,5 +1,7 @@
 import pytest
+from app.api.v1.endpoints import query
 from app.api.v1.endpoints.query import NLI_REJECTED_MESSAGE
+from app.auth import get_current_user
 from app.fakes import AlwaysPassVerifier, FakeRetriever, StubGenerator
 from app.main import app
 from app.pipeline import Pipeline, get_pipeline
@@ -13,6 +15,13 @@ INSUFFICIENT = {
     "answer": None,
     "citations": [],
     "sources": [],
+}
+
+USER = {
+    "user_id": "00000000-0000-0000-0000-000000000002",
+    "email": "user@example.com",
+    "role": "user",
+    "status": "approved",
 }
 
 
@@ -39,14 +48,22 @@ def use_pipeline(generator=None, verifier=None):
 
 
 @pytest.fixture(autouse=True)
-def clear_overrides():
+def clear_overrides(monkeypatch):
     use_pipeline()
+    app.dependency_overrides[get_current_user] = lambda: USER
+    monkeypatch.setattr(query, "save_query", lambda *args: None)
     yield
     app.dependency_overrides.clear()
 
 
-def post(question: str):
-    return client.post("/v1/query", json={"question": question})
+def post(question: str, medical_disclaimer_accepted=True):
+    return client.post(
+        "/v1/query",
+        json={
+            "question": question,
+            "medical_disclaimer_accepted": medical_disclaimer_accepted,
+        },
+    )
 
 
 def test_answers_with_cited_sources():
@@ -60,8 +77,49 @@ def test_answers_with_cited_sources():
     assert [s["chunk"]["id"] for s in body["sources"]] == ["fake:0000"]
 
 
+def test_saves_question_and_answer(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(
+        query,
+        "save_query",
+        lambda user_id, question, result: seen.update(
+            user_id=user_id, question=question, result=result
+        ),
+    )
+
+    response = post("What is X?")
+
+    assert response.status_code == 200
+    assert seen["user_id"] == USER["user_id"]
+    assert seen["question"] == "What is X?"
+    assert seen["result"].answer
+    assert seen["result"].citations[0].chunk_id == "fake:0000"
+
+
+def test_gets_only_current_users_history(monkeypatch):
+    seen = {}
+    expected = [{"query_id": "query-1", "sources": []}]
+
+    def fake_history(user_id):
+        seen["user_id"] = user_id
+        return expected
+
+    monkeypatch.setattr(query, "get_query_history", fake_history)
+    response = client.get("/v1/queries")
+
+    assert response.status_code == 200
+    assert response.json() == expected
+    assert seen["user_id"] == USER["user_id"]
+
+
 def test_short_question_is_rejected():
     assert post("hi").status_code == 422
+
+
+def test_query_requires_medical_disclaimer_acceptance():
+    response = post("What is X?", medical_disclaimer_accepted=False)
+
+    assert response.status_code == 422
 
 
 def test_no_passages_is_insufficient():

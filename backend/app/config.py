@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     retriever_candidates: int = Field(default=30, ge=1)  # per retriever
     dense_distance: Literal["cosine", "euclidean", "inner_product"] = "cosine"
     verifier_mode: Literal["off", "nli"] = "off"
+    supabase_url: str | None = None
+    supabase_anon_key: str | None = None
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -14,10 +14,10 @@
 {"id": "q014", "question": "How common is high microsatellite instability (MSI-H) in cancers of the bile ducts?", "answerable": true, "relevant_chunk_ids": ["PMC13374654:0000", "PMC13374654:0017"]}
 {"id": "q015", "question": "How is cat scratch disease (CSD) diagnosed in children?", "answerable": true, "relevant_chunk_ids": ["PMC10677976:0000", "PMC10677976:0001", "PMC10677976:0002"]}
 {"id": "q016", "question": "How successful is CT-guided radiofrequency ablation for classic osteoid osteoma?", "answerable": true, "relevant_chunk_ids": ["PMC10657648:0007", "PMC10657648:0006", "PMC10657648:0001"]}
-{"id": "q017", "question": "What is the recommended oseltamivir dose for influenza in children?", "answerable": false, "relevant_chunk_ids": []}
-{"id": "q018", "question": "What are the diagnostic criteria for Guillain-Barré syndrome?", "answerable": false, "relevant_chunk_ids": []}
-{"id": "q019", "question": "Which antibiotic is recommended to treat cat scratch disease?", "answerable": false, "relevant_chunk_ids": []}
-{"id": "q020", "question": "What dose of sunitinib is given as adjuvant therapy for renal cell carcinoma?", "answerable": false, "relevant_chunk_ids": []}
+{"id": "q017", "question": "When did the Titanic sink?", "answerable": false, "relevant_chunk_ids": []}
+{"id": "q018", "question": "Who painted the Mona Lisa?", "answerable": false, "relevant_chunk_ids": []}
+{"id": "q019", "question": "What is the UPRM graduation rate?", "answerable": false, "relevant_chunk_ids": []}
+{"id": "q020", "question": "What is God of War videogame?", "answerable": false, "relevant_chunk_ids": []}
 {"id": "q021", "question": "Do cancer survivors consider telehealth as good as an in-person visit, and for what kinds of care do they find it acceptable?", "answerable": true, "relevant_chunk_ids": ["PMC10501258:0000", "PMC10501258:0004", "PMC10501258:0008", "PMC10501258:0009", "PMC10501258:0005"]}
 {"id": "q022", "question": "How is malnutrition diagnosed using the GLIM criteria, and when should a negative result be reassessed?", "answerable": true, "relevant_chunk_ids": ["PMC13259343:0013", "PMC13259343:0014", "PMC13259343:0010", "PMC13259343:0011", "PMC13259343:0017"]}
 {"id": "q023", "question": "How is chronic thromboembolic pulmonary hypertension (CTEPH) treated?", "answerable": true, "relevant_chunk_ids": ["PMC10816701:0005", "PMC10816701:0001", "PMC10816701:0004", "PMC10816701:0006"]}
@@ -26,5 +26,75 @@
 {"id": "q026", "question": "Which factors independently predict good blood glucose control in patients with diabetes?", "answerable": true, "relevant_chunk_ids": ["PMC4565429:0016", "PMC4565429:0017"]}
 {"id": "q027", "question": "Did antibiotics reduce hospital-acquired infections in patients with cirrhosis who had no diagnosed infection?", "answerable": true, "relevant_chunk_ids": ["PMC9810015:0000", "PMC9810015:0010", "PMC9810015:0016", "PMC9810015:0001", "PMC9810015:0020"]}
 {"id": "q028", "question": "What proportion of patients stay in liver cancer surveillance when recalls are automated?", "answerable": true, "relevant_chunk_ids": ["PMC11809127:0001", "PMC11809127:0000", "PMC11809127:0012"]}
-{"id": "q029", "question": "How is tranexamic acid dosed for postpartum hemorrhage?", "answerable": false, "relevant_chunk_ids": []}
-{"id": "q030", "question": "What aspirin dose is recommended to prevent preeclampsia in high-risk pregnancies?", "answerable": false, "relevant_chunk_ids": []}
+{"id": "q029", "question": "How to win in Overwatch?", "answerable": false, "relevant_chunk_ids": []}
+{"id": "q030", "question": "How do I make a chart in Excel?", "answerable": false, "relevant_chunk_ids": []}
+{"id": "q031", "question": "What are the diagnostic criteria for diabetes mellitus?", "answerable": true}
+{"id": "q032", "question": "What are the main causes of microcytic anemia?", "answerable": true}
+{"id": "q033", "question": "How is the severity of community-acquired pneumonia assessed?", "answerable": true}
+{"id": "q034", "question": "What reticulocyte hemoglobin cut-off best detects iron deficiency anemia?", "answerable": true}
+{"id": "q035", "question": "What are the clinical features of Cushing's syndrome?", "answerable": true}
+{"id": "q036", "question": "Which baseline measure best predicts progression of a subaneurysmal aorta to AAA?", "answerable": true}
+{"id": "q037", "question": "Which antibiotics were all MRSA isolates from diabetic foot ulcers sensitive to?", "answerable": true}
+{"id": "q038", "question": "How is acute hyperkalemia treated?", "answerable": true}
+{"id": "q039", "question": "Is iron isomaltoside as effective as iron sucrose for iron deficiency anemia?", "answerable": true}
+{"id": "q040", "question": "How is cardiac surgery-associated acute kidney injury defined?", "answerable": true}
+{"id": "q041", "question": "Is fundus-first laparoscopic cholecystectomy as safe as the standard approach?", "answerable": true}
+{"id": "q042", "question": "Does rTMS of the primary motor cortex improve primary orthostatic tremor?", "answerable": true}
+{"id": "q043", "question": "What is MI?", "answerable": true}
+{"id": "q044", "question": "How did outpatient antimicrobial consumption in Ireland change from 2015 to 2022?", "answerable": true}
+{"id": "q045", "question": "How can herpes zoster infection cause SIADH?", "answerable": true}
+{"id": "q046", "question": "What are the risk factors for hypotension during adrenalectomy for pheochromocytoma?", "answerable": true}
+{"id": "q047", "question": "How sensitive and specific is urine-based PCR testing for HPV?", "answerable": true}
+{"id": "q048", "question": "Is a higher cardiometabolic index linked to cardiovascular disease?", "answerable": true}
+{"id": "q049", "question": "Does melatonin improve sleep in people with dementia or mild cognitive impairment?", "answerable": true}
+{"id": "q050", "question": "How is chronic kidney disease staged?", "answerable": true}
+{"id": "q051", "question": "What was the mortality of Elizabethkingia meningoseptica infection in ICU and NICU patients?", "answerable": true}
+{"id": "q052", "question": "How do penile skin grafts compare with buccal mucosa grafts in urethroplasty?", "answerable": true}
+{"id": "q053", "question": "Is mirabegron better than tamsulosin for double-J stent symptoms?", "answerable": true}
+{"id": "q054", "question": "Besides body weight, what should guide ganciclovir dosing in preterm infants?", "answerable": true}
+{"id": "q055", "question": "What is iron deficiency anemia?", "answerable": true}
+{"id": "q056", "question": "Can suprasternal aortic velocity variability predict fluid responsiveness?", "answerable": true}
+{"id": "q057", "question": "How is acute pancreatitis diagnosed?", "answerable": true}
+{"id": "q058", "question": "Which adverse effect was more common with SGLT2 inhibitors in elderly patients with type 2 diabetes?", "answerable": true}
+{"id": "q059", "question": "What share of patients had early recurrence after resection of pancreatic ductal adenocarcinoma?", "answerable": true}
+{"id": "q060", "question": "Which immune activity correlates with progression-free survival on trastuzumab?", "answerable": true}
+{"id": "q061", "question": "How many HLA-B*15:02 tests are needed to prevent one case of carbamazepine-induced SJS/TEN?", "answerable": true}
+{"id": "q062", "question": "What are the Duke criteria for infective endocarditis?", "answerable": true}
+{"id": "q063", "question": "What are independent risk factors for tuberculosis in elderly patients with type 2 diabetes?", "answerable": true}
+{"id": "q064", "question": "How is a community-onset bloodstream infection defined?", "answerable": true}
+{"id": "q065", "question": "Can ureteroscopy for kidney stones be done as outpatient surgery?", "answerable": true}
+{"id": "q066", "question": "What tool helps diagnose acquired TTP and prompt early plasmapheresis?", "answerable": true}
+{"id": "q067", "question": "Did corticosteroids with or without anakinra reduce deaths in severe non-ICU COVID-19?", "answerable": true}
+{"id": "q068", "question": "What are the causes of secondary hypertension?", "answerable": true}
+{"id": "q069", "question": "Which drugs reduce postoperative delirium compared with placebo?", "answerable": true}
+{"id": "q070", "question": "Which oral health problems are linked to type 2 diabetes in older women?", "answerable": true}
+{"id": "q071", "question": "What is the most common cause of salt wasting in young infants?", "answerable": true}
+{"id": "q072", "question": "Is calculated plasma volume status linked to outcomes after TAVI?", "answerable": true}
+{"id": "q073", "question": "Is epinephrine better than tramazoline at preventing nasal bleeding during nasotracheal intubation?", "answerable": true}
+{"id": "q074", "question": "What objective response rate did apatinib achieve in radioiodine-refractory thyroid cancer?", "answerable": true}
+{"id": "q075", "question": "What share of nursing home residents on hemodialysis had enough antibodies after two BNT162b2 doses?", "answerable": true}
+{"id": "q076", "question": "Is vitamin D deficiency linked to recurrent tonsillitis in children?", "answerable": true}
+{"id": "q077", "question": "What response rate did second-line atezolizumab achieve in NSCLC in Taiwan?", "answerable": true}
+{"id": "q078", "question": "Does bronchoalveolar lavage shorten hospital stay in children with Mycoplasma pneumonia?", "answerable": true}
+{"id": "q079", "question": "How is diabetic ketoacidosis managed?", "answerable": true}
+{"id": "q080", "question": "What are the symptoms of hypothyroidism?", "answerable": true}
+{"id": "q081", "question": "How much sleep lowered the risk of metabolic syndrome in Malaysian adolescents?", "answerable": true}
+{"id": "q082", "question": "Does hip osteoarthritis increase the risk of lacunar stroke?", "answerable": true}
+{"id": "q083", "question": "How is Helicobacter pylori infection treated?", "answerable": true}
+{"id": "q084", "question": "Which cardiac CT findings suggest a cardioembolic cause in large vessel occlusion stroke?", "answerable": true}
+{"id": "q085", "question": "What are the risk factors for venous thromboembolism?", "answerable": true}
+{"id": "q086", "question": "How is sarcoidosis diagnosed?", "answerable": true}
+{"id": "q087", "question": "What is Minecraft?", "answerable": false}
+{"id": "q088", "question": "What is a guitar?", "answerable": false}
+{"id": "q089", "question": "How tall is the Eiffel Tower?", "answerable": false}
+{"id": "q090", "question": "Who won the 2022 FIFA World Cup?", "answerable": false}
+{"id": "q091", "question": "What is a burger?", "answerable": false}
+{"id": "q092", "question": "How tall is Mount Everest?", "answerable": false}
+{"id": "q093", "question": "When was Beethoven born?", "answerable": false}
+{"id": "q094", "question": "Who is the chancellor of UPRM?", "answerable": false}
+{"id": "q095", "question": "How long is the Great Wall of China?", "answerable": false}
+{"id": "q096", "question": "How do you play chess?", "answerable": false}
+{"id": "q097", "question": "How many moons does Jupiter have?", "answerable": false}
+{"id": "q098", "question": "What is a rocket?", "answerable": false}
+{"id": "q099", "question": "What is the capital of Australia?", "answerable": false}
+{"id": "q100", "question": "Where is Puerto Rico?", "answerable": false}

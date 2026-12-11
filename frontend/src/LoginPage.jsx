@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "./auth-context";
+import ScreenReaderStatus from "./screen-reader-status";
 import { supabase } from "./supabase";
 
 const MIN_PASSWORD_LENGTH = 6;
@@ -23,8 +24,12 @@ function signupErrorMessage(error) {
 }
 
 export default function LoginPage() {
-  const { session, loading } = useAuth();
-  const navigate = useNavigate();
+  const { session, loading, accessError, clearAccessError } = useAuth();
+  const location = useLocation();
+  let initialInfo = null;
+  if (location.state && location.state.passwordReset) {
+    initialInfo = "Password updated. Log in with your new password.";
+  }
   const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -32,7 +37,7 @@ export default function LoginPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
-  const [info, setInfo] = useState(null);
+  const [info, setInfo] = useState(initialInfo);
   const isSignup = mode === "signup";
 
   if (!loading && session) return <Navigate to="/" replace />;
@@ -43,6 +48,7 @@ export default function LoginPage() {
     setConfirmPassword("");
     setError(null);
     setInfo(null);
+    clearAccessError();
   }
 
   async function handleLogin() {
@@ -52,9 +58,7 @@ export default function LoginPage() {
     });
     if (error) {
       setError(loginErrorMessage(error));
-      return;
     }
-    navigate("/", { replace: true });
   }
 
   async function handleSignup() {
@@ -94,6 +98,7 @@ export default function LoginPage() {
     event.preventDefault();
     setError(null);
     setInfo(null);
+    clearAccessError();
     setSubmitting(true);
     try {
       await (isSignup ? handleSignup() : handleLogin());
@@ -113,8 +118,27 @@ export default function LoginPage() {
     buttonLabel = isSignup ? "Creating account..." : "Logging in...";
   }
 
+  let announcement = "";
+  if (submitting) {
+    if (isSignup) {
+      announcement = "Creating your account, please wait.";
+    } else {
+      announcement = "Logging in, please wait.";
+    }
+  }
+
+  let forgotPasswordLink = null;
+  if (!isSignup) {
+    forgotPasswordLink = (
+      <Link to="/forgot-password" className="link-button">
+        Forgot password?
+      </Link>
+    );
+  }
+
   return (
     <main>
+      <ScreenReaderStatus message={announcement} />
       <h1>Clinical Evidence RAG</h1>
       <div className="intro">
         <p>
@@ -161,6 +185,7 @@ export default function LoginPage() {
           readOnly={submitting}
           onChange={(e) => setPassword(e.target.value)}
         />
+        {forgotPasswordLink}
 
         {isSignup && (
           <>
@@ -188,9 +213,9 @@ export default function LoginPage() {
         </div>
       </form>
 
-      {error && (
+      {(error || accessError) && (
         <div className="status status-error" role="alert">
-          <p>{error}</p>
+          <p>{error || accessError}</p>
         </div>
       )}
 

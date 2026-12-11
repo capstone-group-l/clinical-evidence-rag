@@ -130,12 +130,33 @@ a {
   resize: vertical;
 }
 
+.medical-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.query-form .medical-disclaimer input {
+  width: auto;
+  flex-shrink: 0;
+  margin: 5px 0 0;
+  padding: 0;
+}
+
+.query-form .medical-disclaimer label {
+  font-weight: 400;
+}
+
 .form-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.form-footer-end {
+  justify-content: flex-end;
 }
 
 .char-count {
@@ -288,6 +309,13 @@ a {
   box-shadow: 0 4px 12px var(--color-border);
 }
 
+.menu-role {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
 .menu-email {
   padding: 4px 0 8px;
   margin-bottom: 4px;
@@ -314,6 +342,14 @@ a {
 
 .menu-dropdown .link-button {
   text-align: left;
+}
+
+.menu-toggle:focus-visible,
+.menu-dropdown a:focus-visible,
+.menu-dropdown .link-button:focus-visible,
+.medical-disclaimer input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 /* Generation metrics */
@@ -450,4 +486,96 @@ a {
   .source-body dd {
     margin-bottom: 8px;
   }
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-bottom: 16px;
+}
+
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.users-table th,
+.users-table td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.users-table th {
+  color: var(--color-text-strong);
+  background: var(--color-surface);
+  font-weight: 600;
+}
+
+.history-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.history-item h2 {
+  margin-top: 0;
+}
+
+.history-item h3 {
+  margin: 16px 0 4px;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-base);
+}
+
+.history-time {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.pagination button,
+.user-actions button {
+  min-height: 36px;
+  padding: 0 14px;
+  font: inherit;
+  color: var(--color-accent);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.user-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pagination button:disabled {
+  color: var(--color-disabled);
+  cursor: default;
+}
+
+main h1:focus {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
