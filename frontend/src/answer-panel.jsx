@@ -38,13 +38,19 @@ export default function AnswerPanel({ result, startedAt }) {
   }
 
   if (result.status === "insufficient_evidence") {
+    let message = "Insufficient evidence to answer the question.";
+    if (result.message) {
+      message = result.message;
+    }
     return (
       <>
         <GenerationMetrics
           tokensUsed={result.tokens_used}
           startedAt={startedAt}
         />
-        <p>Insufficient evidence to answer the question.</p>
+        <p className="insufficient-banner" role="status">
+          {message}
+        </p>
       </>
     );
   }
@@ -56,6 +62,11 @@ export default function AnswerPanel({ result, startedAt }) {
         startedAt={startedAt}
       />
       <section aria-labelledby="answer-heading">
+        {result.warning && (
+          <p className="nli-warning" role="status">
+            {result.warning}
+          </p>
+        )}
         <h2 id="answer-heading">Answer</h2>
         <p>
           {result.answer}{" "}

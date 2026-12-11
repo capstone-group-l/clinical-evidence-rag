@@ -1,4 +1,9 @@
-from app.schemas import Chunk, GeneratedAnswer, RetrievedPassage
+from app.schemas import (
+    Chunk,
+    GeneratedAnswer,
+    RetrievedPassage,
+    VerificationResult,
+)
 
 
 def _fake_passage(position: int) -> RetrievedPassage:
@@ -36,12 +41,12 @@ class StubGenerator:
         )
 
 
-# Placeholder for the NLI claim check (Week 4).
+# Accepts every answer. Used when VERIFIER_MODE=off.
 class AlwaysPassVerifier:
     def verify(
         self, generated: GeneratedAnswer, passages: list[RetrievedPassage]
-    ) -> bool:
-        return True
+    ) -> VerificationResult:
+        return VerificationResult(verdict="supported")
 
 
 # Keeps the retrieval order. Used when RERANK_MODE=off.

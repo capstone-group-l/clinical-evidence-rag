@@ -1,10 +1,11 @@
 import pytest
 from app.api.v1.endpoints import query
+from app.api.v1.endpoints.query import NLI_REJECTED_MESSAGE
 from app.auth import get_current_user
 from app.fakes import AlwaysPassVerifier, FakeRetriever, StubGenerator
 from app.main import app
 from app.pipeline import Pipeline, get_pipeline
-from app.schemas import GeneratedAnswer
+from app.schemas import GeneratedAnswer, VerificationResult
 from fastapi.testclient import TestClient
 
 client = TestClient(app)
@@ -35,7 +36,7 @@ class FixedGenerator:
 
 class RejectingVerifier:
     def verify(self, generated, passages):
-        return False
+        return VerificationResult(verdict="rejected")
 
 
 def use_pipeline(generator=None, verifier=None):
@@ -142,7 +143,10 @@ def test_bad_citations_are_insufficient(cited):
 def test_rejected_by_verifier_is_insufficient():
     use_pipeline(verifier=RejectingVerifier())
 
-    assert post("What is X?").json() == INSUFFICIENT
+    assert post("What is X?").json() == {
+        **INSUFFICIENT,
+        "message": NLI_REJECTED_MESSAGE,
+    }
 
 
 def test_duplicate_citations_are_removed_in_order():

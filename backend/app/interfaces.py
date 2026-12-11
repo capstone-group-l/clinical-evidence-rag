@@ -1,6 +1,6 @@
 from typing import Protocol
 
-from app.schemas import GeneratedAnswer, RetrievedPassage
+from app.schemas import GeneratedAnswer, RetrievedPassage, VerificationResult
 
 
 class Retriever(Protocol):
@@ -18,7 +18,7 @@ class Generator(Protocol):
 class Verifier(Protocol):
     def verify(
         self, generated: GeneratedAnswer, passages: list[RetrievedPassage]
-    ) -> bool: ...
+    ) -> VerificationResult: ...
 
 
 class Reranker(Protocol):

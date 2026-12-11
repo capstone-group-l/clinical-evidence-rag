@@ -33,6 +33,11 @@ class GeneratedAnswer(BaseModel):
     tokens_used: int | None = None
 
 
+# Output options: supported, supported with a warning, or rejected
+class VerificationResult(BaseModel):
+    verdict: Literal["supported", "warning", "rejected"]
+
+
 # POST /v1/query body. Out-of-range lengths get a 422.
 class QueryRequest(BaseModel):
     question: str = Field(min_length=3, max_length=500)
@@ -55,15 +60,23 @@ class AnswerResponse(BaseModel):
     tokens_used: int | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    # Shown above an answer the verifier accepted with doubts.
+    warning: str | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    # Why the answer is insufficient, when a specific reason is known.
+    message: str | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def check_status_rules(self) -> "AnswerResponse":
         if self.status == "answered":
             if not self.answer or not self.citations:
                 raise ValueError("answered needs an answer and one citation")
-        elif self.answer or self.citations:
+        elif self.answer or self.citations or self.warning:
             raise ValueError(
-                "insufficient_evidence has no answer or citations"
+                "insufficient_evidence has no answer, citations or warning"
             )
         return self
 
