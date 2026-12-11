@@ -167,6 +167,7 @@ npm run dev
 | `RERANK_MODE`          | `off` or `crossencoder`, (default is `off`)                      |
 | `RERANK_CANDIDATES`    | passages the reranker scores (default is `20`)                   |
 | `RERANK_TOP_K`         | passages returned, at most `RERANK_CANDIDATES` (default is `5`)  |
+| `VERIFIER_MODE`        | `off` or `nli`, checks the answer against the passages (default is `off`) |
 
 The frontend reads `VITE_API_URL` (the backend URL, default is `http://localhost:8000`) from `frontend/.env`.
 

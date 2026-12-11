@@ -2,9 +2,10 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from app.config import Settings
-from app.fakes import AlwaysPassVerifier, FakeRetriever, StubGenerator
+from app.fakes import FakeRetriever, StubGenerator
 from app.interfaces import Generator, Retriever, Verifier
 from app.schemas import Chunk
+from app.verifiers import build_verifier
 
 
 @dataclass
@@ -114,7 +115,7 @@ def build_pipeline(settings: Settings | None = None) -> Pipeline:
     return Pipeline(
         _build_retriever(settings),
         _build_generator(settings),
-        AlwaysPassVerifier(),
+        build_verifier(settings),
     )
 
 
