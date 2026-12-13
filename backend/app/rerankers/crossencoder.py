@@ -43,6 +43,13 @@ class MedCPTReranker:
             model_name
         )
         self.model.eval()
+        # Use the GPU when available
+        if torch.cuda.is_available():
+            self.device = "cuda"
+        else:
+            self.device = "cpu"
+        self.model.to(self.device)
+        print(f"MedCPTReranker device: {self.device}", flush=True)
         self.batch_size = batch_size
         self.max_length = max_length
 
@@ -86,7 +93,7 @@ class MedCPTReranker:
                 self.max_length,
             )
 
-            encoded = self.encode(question, batch)
+            encoded = self.encode(question, batch).to(self.device)
 
             with self.torch.inference_mode():
                 outputs = self.model(**encoded)

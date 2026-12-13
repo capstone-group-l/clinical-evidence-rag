@@ -132,6 +132,13 @@ class NLIVerifier:
             model_name
         )
         self.model.eval()
+        # Use the GPU when available
+        if torch.cuda.is_available():
+            self.device = "cuda"
+        else:
+            self.device = "cpu"
+        self.model.to(self.device)
+        print(f"NLIVerifier device: {self.device}", flush=True)
         self.max_length = max_length
         self.label_positions = {
             label.lower(): position
@@ -148,7 +155,7 @@ class NLIVerifier:
                 padding=True,
                 return_tensors="pt",
                 max_length=self.max_length,
-            )
+            ).to(self.device)
             with self.torch.inference_mode():
                 logits = self.model(**encoded).logits
                 probabilities.extend(
