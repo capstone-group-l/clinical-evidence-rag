@@ -3,7 +3,6 @@ import re
 
 from pydantic import BaseModel
 
-from app.rerankers.crossencoder import log_truncated
 from app.schemas import GeneratedAnswer, RetrievedPassage, VerificationResult
 
 logger = logging.getLogger(__name__)
@@ -11,6 +10,11 @@ MODEL_NAME = "cross-encoder/nli-deberta-v3-base"
 MAX_LENGTH = 512
 SUPPORTED_THRESHOLD = 0.8
 WARNING_THRESHOLD = 0.5
+BATCH_SIZE = 32
+WINDOW_SIZE = 3  # max sentences per premise
+NO_SPLIT_AFTER = re.compile(r"\b(vs|e\.g|i\.e|et al)\.$", re.IGNORECASE)
+# Citation ids like [PMC123:0004]
+CITATION_ID = re.compile(r"\s*\[[^\[\]]*:\d{4}[^\[\]]*\]")
 
 
 class PassageScores(BaseModel):
@@ -19,15 +23,47 @@ class PassageScores(BaseModel):
     neutral: float
     contradiction: float
     retrieval_score: float
+    sentence: str = ""
+
+
+# Avoid split on abbreviations and numbers
+def should_join(previous: str, piece: str) -> bool:
+    if NO_SPLIT_AFTER.search(previous):
+        return True
+    if piece[0].islower() or piece[0].isdigit():
+        return True
+    return False
 
 
 def split_into_sentences(text: str) -> list[str]:
-    sentences = re.split(r"(?<=[.!?])\s+", text.strip())
+    pieces = re.split(r"(?<=[.!?])\s+", text.strip())
     results = []
-    for sentence in sentences:
-        if sentence:
-            results.append(sentence)
+    for piece in pieces:
+        if not piece:
+            continue
+        if results and should_join(results[-1], piece):
+            results[-1] = results[-1] + " " + piece
+        else:
+            results.append(piece)
     return results
+
+
+def extract_claims(text: str) -> list[str]:
+    return split_into_sentences(CITATION_ID.sub("", text))
+
+
+# All runs of 1 to `size` consecutive sentences
+def sentence_windows(text: str, size: int = WINDOW_SIZE) -> list[str]:
+    sentences = split_into_sentences(text)
+    if not sentences:
+        return [text]
+    windows = []
+    for start in range(len(sentences)):
+        for length in range(1, size + 1):
+            if start + length > len(sentences):
+                break
+            windows.append(" ".join(sentences[start : start + length]))
+    return windows
 
 
 # Judge a claim based on NLI scores to determine if it is supported,
@@ -50,35 +86,34 @@ def judge_claim(
     else:
         verdict = "supported"
 
-    contradicting = []
-    for s in passage_scores:
-        if s.contradiction > s.entailment and s.contradiction > s.neutral:
-            contradicting.append(s)
-    if contradicting:
-        strongest_contradiction = max(
-            contradicting, key=lambda s: s.retrieval_score
-        )
-        support_score = best_support.retrieval_score
-        if support_score > strongest_contradiction.retrieval_score:
-            return "warning"
-        else:
-            return "rejected"
-
-    neutral_cited = []
-    for s in passage_scores:
-        if s.chunk_id in cited_chunk_ids:
-            if s.neutral > s.entailment and s.neutral > s.contradiction:
-                neutral_cited.append(s)
-    if neutral_cited:
+    # Warn if only uncited passages support it
+    if not has_cited_support(passage_scores, cited_chunk_ids):
         return "warning"
 
     return verdict
 
 
+def has_cited_support(
+    passage_scores: list[PassageScores], cited_chunk_ids: list[str]
+) -> bool:
+    for s in passage_scores:
+        if s.chunk_id not in cited_chunk_ids:
+            continue
+        if (
+            s.entailment >= WARNING_THRESHOLD
+            and s.entailment > s.contradiction
+        ):
+            return True
+    return False
+
+
+# Reject if half or more claims fail
 def combine_verdicts(verdicts: list[str]) -> str:
-    if "rejected" in verdicts:
+    rejected = verdicts.count("rejected")
+    passed = len(verdicts) - rejected
+    if passed <= rejected:
         return "rejected"
-    if "warning" in verdicts:
+    if rejected > 0 or "warning" in verdicts:
         return "warning"
     return "supported"
 
@@ -103,54 +138,77 @@ class NLIVerifier:
             for position, label in self.model.config.id2label.items()
         }
 
-    # Scoore each claim against the retrieved chunks
+    # Predict scores for a pair of premise and hypothesis
+    def predict(self, pairs: list[list[str]]) -> list[list[float]]:
+        probabilities = []
+        for start in range(0, len(pairs), BATCH_SIZE):
+            encoded = self.tokenizer(
+                pairs[start : start + BATCH_SIZE],
+                truncation="only_first",
+                padding=True,
+                return_tensors="pt",
+                max_length=self.max_length,
+            )
+            with self.torch.inference_mode():
+                logits = self.model(**encoded).logits
+                probabilities.extend(
+                    self.torch.softmax(logits, dim=-1).tolist()
+                )
+        return probabilities
+
     def score_claim(
         self, claim: str, passages: list[RetrievedPassage]
     ) -> list[PassageScores]:
-        pairs = [[p.chunk.text, claim] for p in passages]
+        pairs = []
+        owners = []
+        position = 0
+        for passage in passages:
+            for window in sentence_windows(passage.chunk.text):
+                pairs.append([window, claim])
+                owners.append(position)
+            position += 1
 
-        full = self.tokenizer(pairs, truncation=False, verbose=False)
-        log_truncated(
-            passages,
-            [len(ids) for ids in full["input_ids"]],
-            self.max_length,
-        )
-
-        encoded = self.tokenizer(
-            pairs,
-            truncation="only_first",
-            padding=True,
-            return_tensors="pt",
-            max_length=self.max_length,
-        )
-        with self.torch.inference_mode():
-            logits = self.model(**encoded).logits
-            probabilities = self.torch.softmax(logits, dim=-1).tolist()
+        entail_at = self.label_positions["entailment"]
+        best_rows = {}
+        best_sentences = {}
+        for owner, pair, row in zip(owners, pairs, self.predict(pairs)):
+            if owner not in best_rows:
+                best_rows[owner] = row
+                best_sentences[owner] = pair[0]
+            elif row[entail_at] > best_rows[owner][entail_at]:
+                best_rows[owner] = row
+                best_sentences[owner] = pair[0]
 
         results = []
-        for passage, row in zip(passages, probabilities):
+        position = 0
+        for passage in passages:
+            row = best_rows[position]
             scores = PassageScores(
                 chunk_id=passage.chunk.id,
-                entailment=row[self.label_positions["entailment"]],
+                entailment=row[entail_at],
                 neutral=row[self.label_positions["neutral"]],
                 contradiction=row[self.label_positions["contradiction"]],
                 retrieval_score=passage.score,
+                sentence=best_sentences[position],
             )
             logger.info(
-                "NLI claim=%r chunk=%s entail=%.3f neutral=%.3f contra=%.3f",
+                "NLI claim=%r chunk=%s entail=%.3f neutral=%.3f contra=%.3f "
+                "sentence=%r",
                 claim,
                 scores.chunk_id,
                 scores.entailment,
                 scores.neutral,
                 scores.contradiction,
+                scores.sentence,
             )
             results.append(scores)
+            position += 1
         return results
 
     def verify(
         self, generated: GeneratedAnswer, passages: list[RetrievedPassage]
     ) -> VerificationResult:
-        claims = split_into_sentences(generated.text)
+        claims = extract_claims(generated.text)
         if not claims or not passages:
             return VerificationResult(verdict="rejected")
 

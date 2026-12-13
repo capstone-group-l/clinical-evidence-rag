@@ -63,20 +63,20 @@ def test_weak_entailment_is_rejected():
     assert judge_claim(passage_scores, ["a"]) == "rejected"
 
 
-def test_more_relevant_contradiction_is_rejected():
+def test_contradicting_passage_does_not_override_support():
     passage_scores = [
         scores("a", 0.9, 0.05, 0.05, retrieval_score=1.0),
         scores("b", 0.05, 0.05, 0.9, retrieval_score=5.0),
     ]
-    assert judge_claim(passage_scores, ["a"]) == "rejected"
+    assert judge_claim(passage_scores, ["a", "b"]) == "supported"
 
 
-def test_cited_neutral_passage_is_warning():
+def test_other_cited_passage_neutral_is_still_supported():
     passage_scores = [
         scores("a", 0.9, 0.05, 0.05),
         scores("b", 0.1, 0.85, 0.05),
     ]
-    assert judge_claim(passage_scores, ["a", "b"]) == "warning"
+    assert judge_claim(passage_scores, ["a", "b"]) == "supported"
 
 
 @pytest.mark.parametrize(

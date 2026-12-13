@@ -12,7 +12,22 @@ SYSTEM_PROMPT = (
     "provided. Each passage starts with its ID in square brackets. Cite the "
     "ID of every passage you use, exactly as written. If the passages do not "
     "answer the question, return an empty answer and no IDs. Do not use "
-    "outside knowledge."
+    "outside knowledge.\n\n"
+    "Please follow the instructions carefully.\n"
+    "Write plain prose sentences. No markdown, bold text, headings, "
+    "bullet points or numbered lists.\n"
+    "Every sentence must state a fact found in the passages, staying "
+    "close to their wording.\n"
+    "Do not add summaries, conclusions, recommendations, opinions or "
+    "commentary that the passages do not state.\n"
+    "Do not start with 'Yes' or 'No'. State the finding directly.\n"
+    "Name the subject in every sentence instead of 'it', 'this' or "
+    "'these'.\n"
+    "Use terms and abbreviations exactly as the passage writes them, "
+    "even if the question uses the full name.\n"
+    "Do not refer to the passages, as in 'the study mentions'.\n"
+    "Do not put passage IDs in the answer text. List them only in "
+    "cited_chunk_ids."
 )
 
 

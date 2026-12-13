@@ -12,8 +12,8 @@ router = APIRouter()
 
 NLI_REJECTED_MESSAGE = "Insufficient evidence concluded by NLI Verifier"
 NLI_WARNING = (
-    "Some statements in this answer are only partly supported by the "
-    "sources, or conflict with another source. Check the citations."
+    "Some statements in this answer are not fully supported by the "
+    "sources. Check the citations."
 )
 
 
