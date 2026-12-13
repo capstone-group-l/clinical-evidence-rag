@@ -14,14 +14,7 @@ class DenseRetriever:
         self.distance = distance
         self.database_url = database_url
         self.tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
-        # Use the GPU when available
-        if torch.cuda.is_available():
-            self.device = "cuda"
-        else:
-            self.device = "cpu"
         self.model = AutoModel.from_pretrained(MODEL_NAME).eval()
-        self.model.to(self.device)
-        print(f"DenseRetriever device: {self.device}", flush=True)
 
     def embed(self, text: str) -> list[float]:
         inputs = self.tokenizer(
@@ -29,7 +22,7 @@ class DenseRetriever:
             truncation=True,
             return_tensors="pt",
             max_length=64,
-        ).to(self.device)
+        )
         with torch.no_grad():
             output = self.model(**inputs).last_hidden_state[:, 0, :]
         return output[0].tolist()
